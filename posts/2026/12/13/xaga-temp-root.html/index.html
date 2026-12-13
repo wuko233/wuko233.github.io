@@ -1,0 +1,532 @@
+<!doctype html><html lang=zh-CN dir=ltr><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta name=description content="记录 Redmi Note 11T Pro（xaga / MIUI 13）基于 CVE-2026-43284 免解锁 Bootloader 获取 KernelSU 临时 Root 的完整步骤与本地改包脚本。"><title>Redmi Note 11T Pro（xaga）免解锁 BL 获取临时 Root 指南</title><link rel=canonical href=https://blog.wuko.top/posts/2026/12/13/xaga-temp-root.html/><link rel=stylesheet href=/scss/style.min.793a0639572f68faafcbb7f892975bedcd48a0ddbe349d2950fcedf5541a1d09.css><meta property='og:title' content="Redmi Note 11T Pro（xaga）免解锁 BL 获取临时 Root 指南"><meta property='og:description' content="记录 Redmi Note 11T Pro（xaga / MIUI 13）基于 CVE-2026-43284 免解锁 Bootloader 获取 KernelSU 临时 Root 的完整步骤与本地改包脚本。"><meta property='og:url' content='https://blog.wuko.top/posts/2026/12/13/xaga-temp-root.html/'><meta property='og:site_name' content="wuko's blog"><meta property='og:type' content='article'><meta property='article:section' content='Post'><meta property='article:tag' content='手机'><meta property='article:tag' content='Android'><meta property='article:tag' content='Root'><meta property='article:tag' content='KernelSU'><meta property='article:tag' content='MIUI'><meta property='article:tag' content='xaga'><meta property='article:published_time' content='2026-12-13T00:00:00+00:00'><meta property='article:modified_time' content='2026-12-13T00:00:00+00:00'><meta property='og:image' content='https://blog.wuko.top/posts/2026/12/13/xaga-temp-root.html/cover.jpeg'><meta name=twitter:title content="Redmi Note 11T Pro（xaga）免解锁 BL 获取临时 Root 指南"><meta name=twitter:description content="记录 Redmi Note 11T Pro（xaga / MIUI 13）基于 CVE-2026-43284 免解锁 Bootloader 获取 KernelSU 临时 Root 的完整步骤与本地改包脚本。"><meta name=twitter:card content="summary_large_image"><meta name=twitter:image content='https://blog.wuko.top/posts/2026/12/13/xaga-temp-root.html/cover.jpeg'><link rel="shortcut icon" href=/favicon.png></head><body class=article-page><script>(function(){const e="StackColorScheme";localStorage.getItem(e)||localStorage.setItem(e,"auto")})()</script><script>(function(){const t="StackColorScheme",e=localStorage.getItem(t),n=window.matchMedia("(prefers-color-scheme: dark)").matches===!0;e=="dark"||e==="auto"&&n?document.documentElement.dataset.scheme="dark":document.documentElement.dataset.scheme="light"})()</script><div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky"><button class="hamburger hamburger--spin" type=button id=toggle-menu aria-label=切换菜单>
+<span class=hamburger-box><span class=hamburger-inner></span></span></button><header><figure class=site-avatar><a href=/><img src=/img/avatar_hu_7034d944cda5ac82.webp width=300 height=300 class=site-logo loading=lazy alt=Avatar>
+</a><span class=emoji>💭</span></figure><div class=site-meta><h1 class=site-name><a href=/>wuko's blog</a></h1><h2 class=site-description>从零开始，由心而发。欢迎共同交流学习！</h2></div></header><ol class=menu-social><li><a href=https://github.com/wuko233 target=_blank title=GitHub rel=me><svg class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6.0 00-1.3-3.2 4.2 4.2.0 00-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3.0 00-6.2.0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2.0 00-.1 3.2A4.6 4.6.0 004 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a></li><li><a href=https://twitter.com/@Arair237 target=_blank title=Twitter rel=me><svg class="icon icon-tabler icon-tabler-brand-twitter" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M22 4.01c-1 .49-1.98.689-3 .99-1.121-1.265-2.783-1.335-4.38-.737S11.977 6.323 12 8v1c-3.245.083-6.135-1.395-8-4 0 0-4.182 7.433 4 11-1.872 1.247-3.739 2.088-6 2 3.308 1.803 6.913 2.423 10.034 1.517 3.58-1.04 6.522-3.723 7.651-7.742a13.84 13.84.0 00.497-3.753C20.18 7.773 21.692 5.25 22 4.009z"/></svg></a></li></ol><ol class=menu id=main-menu><li><a href=/><svg class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><polyline points="5 12 3 12 12 3 21 12 19 12"/><path d="M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/><path d="M9 21v-6a2 2 0 012-2h2a2 2 0 012 2v6"/></svg>
+<span>Home</span></a></li><li><a href=/pages/about.html/><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-vocabulary"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 19H4a1 1 0 01-1-1V4a1 1 0 011-1h6a2 2 0 012 2 2 2 0 012-2h6a1 1 0 011 1v14a1 1 0 01-1 1h-6a2 2 0 00-2 2 2 2 0 00-2-2z"/><path d="M12 5v16"/><path d="M7 7h1"/><path d="M7 11h1"/><path d="M16 7h1"/><path d="M16 11h1"/><path d="M16 15h1"/></svg>
+<span>About</span></a></li><li><a href=/pages/archives/><svg class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><rect x="3" y="4" width="18" height="4" rx="2"/><path d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+<span>Archives</span></a></li><li><a href=/pages/search/><svg class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="10" cy="10" r="7"/><line x1="21" y1="21" x2="15" y2="15"/></svg>
+<span>Search</span></a></li><li><a href=/pages/links/><svg class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><path d="M10 14a3.5 3.5.0 005 0l4-4a3.5 3.5.0 00-5-5l-.5.5"/><path d="M14 10a3.5 3.5.0 00-5 0l-4 4a3.5 3.5.0 005 5l.5-.5"/></svg>
+<span>Links</span></a></li><li><a href=/pages/money/><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-tip-jar"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M14 10h-2.5a1.5 1.5.0 000 3h1a1.5 1.5.0 010 3H10"/><path d="M12 9v1"/><path d="M12 16v1"/><path d="M17 4v1.882c0 .685.387 1.312 1 1.618s1 .933 1 1.618V18a3 3 0 01-3 3H8a3 3 0 01-3-3V9.118c0-.685.387-1.312 1-1.618s1-.933 1-1.618V4"/><path d="M6 4h12z"/></svg>
+<span>Donate</span></a></li><li class=menu-bottom-section><ol class=menu><li id=dark-mode-toggle><svg class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="8" cy="12" r="2"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg>
+<svg class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="16" cy="12" r="2"/><rect x="2" y="6" width="20" height="12" rx="6"/></svg>
+<span>暗色模式</span></li></ol></li></ol></aside><aside class="sidebar right-sidebar sticky"><section class="widget archives"><div class=widget-icon><svg class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><line x1="5" y1="9" x2="19" y2="9"/><line x1="5" y1="15" x2="19" y2="15"/><line x1="11" y1="4" x2="7" y2="20"/><line x1="17" y1="4" x2="13" y2="20"/></svg></div><h2 class="widget-title section-title">目录</h2><div class=widget--toc><nav id=TableOfContents><ol><li><a href=#前言>前言</a></li><li><a href=#一适用环境>一、适用环境</a></li><li><a href=#二原理简述>二、原理简述</a></li><li><a href=#三准备清单>三、准备清单</a><ol><li><a href=#手机侧>手机侧</a></li><li><a href=#电脑侧仅首次准备与改包需要>电脑侧（仅首次准备与改包需要）</a></li></ol></li><li><a href=#四本地改包适配-android-12>四、本地改包（适配 Android 12）</a></li><li><a href=#五一次性准备>五、一次性准备</a></li><li><a href=#六获取临时-root-与验证>六、获取临时 Root 与验证</a><ol><li><a href=#验证结果>验证结果</a></li><li><a href=#实机提权后系统状态>实机提权后系统状态</a></li></ol></li><li><a href=#七重启之后如何再次获取>七、重启之后如何再次获取</a></li><li><a href=#八注意事项与免责声明>八、注意事项与免责声明</a><ol><li><a href=#尾>尾</a></li></ol></li><li><a href=#附录完整改包脚本-patch_minsdkpy>附录：完整改包脚本 <code>patch_minSdk.py</code></a></li></ol></nav></div></section></aside><main class="main full-width"><article class="has-image main-article"><header class=article-header><div class=article-image><a href=/posts/2026/12/13/xaga-temp-root.html/><img src=/posts/2026/12/13/xaga-temp-root.html/cover_hu_521c3010dbebfda8.webp srcset="/posts/2026/12/13/xaga-temp-root.html/cover_hu_521c3010dbebfda8.webp 800w, /posts/2026/12/13/xaga-temp-root.html/cover_hu_8219c79e4e2d2568.webp 1600w" width=800 height=450 loading=lazy alt="Featured image of post Redmi Note 11T Pro（xaga）免解锁 BL 获取临时 Root 指南"></a></div><div class=article-details><header class=article-category><a href=/categories/android/ style=background-color:#bedbef;color:#0f2b3d>Android</a></header><div class=article-title-wrapper><h2 class=article-title><a href=/posts/2026/12/13/xaga-temp-root.html/>Redmi Note 11T Pro（xaga）免解锁 BL 获取临时 Root 指南</a></h2><h3 class=article-subtitle>记录 Redmi Note 11T Pro（xaga / MIUI 13）基于 CVE-2026-43284 免解锁 Bootloader 获取 KernelSU 临时 Root 的完整步骤与本地改包脚本。</h3></div><footer class=article-time><div><svg class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><path d="M11.795 21H5a2 2 0 01-2-2V7a2 2 0 012-2h12a2 2 0 012 2v4"/><circle cx="18" cy="18" r="4"/><path d="M15 3v4"/><path d="M7 3v4"/><path d="M3 11h16"/><path d="M18 16.496V18l1 1"/></svg>
+<time class=article-time--published datetime=2026-12-13T00:00:00Z>Dec 13, 2026</time></div><div><svg class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+<time class=article-time--reading>阅读时长: 9 分钟</time></div></footer></div></header><section class=article-content><blockquote><p>本文记录一套<strong>不解锁 Bootloader、不刷机、不修改任何分区</strong>的临时 Root 方案。所有改动仅停留在内存页缓存中，重启后系统自动恢复原样。</p><p>为避免分发第三方二进制安装包及签名信任问题，本文仅提供操作步骤与本地改包脚本（<a class=link href=patch_minSdk.py>下载 patch_minSdk.py</a>），由读者自行基于上游原包在本地重打包并签名。</p></blockquote><blockquote><p><strong>免责声明</strong>：本文内容仅用于个人自有设备的技术学习与研究，操作前请务必备份重要数据，由此产生的一切后果由操作者自行承担。</p></blockquote><hr><h2 id=前言>前言</h2><p>最近看到华为那个第三方墨水屏手机壳，很眼馋，买回来了几个来折腾。</p><p>因为这台机器<a class=link href=https://blog.wuko.top/posts/2023/02/02/xiaomi-xaga-%E8%B4%AD%E6%9C%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E4%BD%93%E9%AA%8C.html/ target=_blank rel=noopener>xiaomi xaga</a>原系统不支持发送自定义的nfc信号字节，所以打算整个root从底层解决问题。看了一圈CVE，挑中了这个经典的额<code>CVE-2026-43284 / DirtyFrag</code>。</p><p>如果有同款机子同款系统的朋友，把本博文地址直接复制粘贴给你的Agent Harness插上手机开启adb就可以一键刷了，真方便啊AI（</p><p><strong>免责声明</strong>：本文内容仅用于个人自有设备的技术学习与研究，操作前请务必备份重要数据，由此产生的一切后果由操作者自行承担。</p><hr><h2 id=一适用环境>一、适用环境</h2><p>以下环境已在本人手机上实机验证通过。<strong>其他机型、其他 MIUI / HyperOS 版本、其他内核或安全补丁版本均未测试，请勿直接照搬。</strong></p><div class=table-wrapper><table><thead><tr><th>项目</th><th>实测环境</th></tr></thead><tbody><tr><td>机型</td><td>Redmi Note 11T Pro</td></tr><tr><td>代号 / 型号</td><td><code>xaga</code> / <code>22041216C</code></td></tr><tr><td>平台</td><td>MediaTek MT6895（天玑 8100）</td></tr><tr><td>系统</td><td>MIUI <code>V13.0.11.0.SLOCNXM</code></td></tr><tr><td>Android 版本</td><td>12 / API 31</td></tr><tr><td>安全补丁</td><td><code>2022-07-01</code></td></tr><tr><td>内核版本</td><td><code>5.10.66-android12-9-00001-g41ff3fa8fff9-ab8171928</code></td></tr><tr><td>KMI</td><td><code>android12-5.10</code></td></tr><tr><td>Bootloader</td><td><strong>保持锁定</strong></td></tr></tbody></table></div><p>内核版本与 KMI 是最关键的匹配条件，可在「设置 → 关于手机」或通过 <code>adb shell uname -r</code> 核对。</p><p><strong>最终效果</strong>：KernelSU 以 <code>LKM</code> / 越狱模式运行，可为授权应用提供 root；Bootloader 保持 <code>locked</code>、verified boot 保持 <code>green</code>、SELinux 保持 <code>Enforcing</code>。</p><hr><h2 id=二原理简述>二、原理简述</h2><p>本方案基于上游 <a class=link href=https://github.com/diabl0w/DFRoot target=_blank rel=noopener><code>diabl0w/DFRoot</code></a>（利用内核漏洞 <strong>CVE-2026-43284 / DirtyFrag</strong>）：</p><ol><li>应用通过 <code>IpSecManager</code> 建立 ESP-in-UDP 转换，配合 <code>splice()</code> 将只读文件的页缓存挂入网络包；</li><li>内核在接收侧原地解密时改写页缓存，从而在无写权限的情况下修改只读系统库在内存中的副本；</li><li>借此注入 shellcode，由 <code>init</code> 触发加载对应 KMI 的内核模块 <code>dfroot.ko</code>；</li><li>模块拉起 KernelSU 的 <code>ksud</code> 守护进程后自行卸载，整个过程不写入磁盘分区。</li></ol><p>适配本机的关键只有两件事：</p><ul><li>上游 DFRoot 安装包默认 <code>minSdkVersion = 32</code>（Android 12L+），需将 <code>AndroidManifest.xml</code> 中的 <code>minSdkVersion</code> 改为 <strong>31</strong> 才能在 Android 12 上安装；</li><li>MIUI 会拦截应用读取已安装应用列表，需通过 <code>appops</code> 放开权限，DFRoot 才能识别到 KernelSU。</li></ul><hr><h2 id=三准备清单>三、准备清单</h2><h3 id=手机侧>手机侧</h3><ul><li>符合上表环境的设备，已开启「开发者选项」和「USB 调试」</li><li><strong>KernelSU v3.3.1</strong>（包名 <code>me.weishu.kernelsu</code>，版本号 <code>32680-5</code>，需自带 <code>lib/arm64-v8a/libksud.so</code>），可从 <a class=link href=https://github.com/tiann/KernelSU/releases target=_blank rel=noopener>KernelSU Releases</a> 获取</li></ul><h3 id=电脑侧仅首次准备与改包需要>电脑侧（仅首次准备与改包需要）</h3><ul><li><p><strong>上游原包</strong>：<code>DFRoot_4.7-rubens.apk</code>（含 <code>libbase</code> fallback 与 8 个预编译 KMI 内核模块）</p><ul><li>原包 SHA-256：<code>47564c917273b193faf232391023756a6363180f423f11686a76acdb5063bede</code></li><li>下载来源：<a class=link href=https://github.com/noctide/redmi-k50-temp-root/blob/main/apk/DFRoot_4.7-rubens.apk target=_blank rel=noopener>noctide/redmi-k50-temp-root · apk/DFRoot_4.7-rubens.apk</a></li></ul></li><li><p><strong>本地改包脚本</strong>：<a class=link href=patch_minSdk.py>点击下载 patch_minSdk.py</a>（也可在文末附录展开查看完整源码）</p></li><li><p><strong>工具链</strong>：</p><ul><li><code>adb</code>（Android SDK Platform Tools）</li><li>Python 3</li><li>JDK（提供 <code>java</code> 和 <code>keytool</code>）</li><li>Android SDK <code>build-tools</code>（提供 <code>aapt</code>、<code>zipalign</code>、<code>apksigner</code>）</li></ul></li><li><p>数据线（首次准备建议直接使用 USB，比无线调试省事）</p></li></ul><hr><h2 id=四本地改包适配-android-12>四、本地改包（适配 Android 12）</h2><p>先核对上游原包的 SHA-256，确认与上文一致后，运行 <a class=link href=patch_minSdk.py>patch_minSdk.py</a> 将 <code>minSdkVersion</code> 从 <code>32</code> 改为 <code>31</code> 并完成对齐与本地签名：</p><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt> 1
+</span><span class=lnt> 2
+</span><span class=lnt> 3
+</span><span class=lnt> 4
+</span><span class=lnt> 5
+</span><span class=lnt> 6
+</span><span class=lnt> 7
+</span><span class=lnt> 8
+</span><span class=lnt> 9
+</span><span class=lnt>10
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl><span class=c1># 若已配置 ANDROID_SDK_ROOT 或 ANDROID_HOME，可直接运行：</span>
+</span></span><span class=line><span class=cl>python patch_minSdk.py <span class=se>\
+</span></span></span><span class=line><span class=cl>    --input DFRoot_4.7-rubens.apk <span class=se>\
+</span></span></span><span class=line><span class=cl>    --output DFRoot_4.7-rubens_api31.apk
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c1># 若未配置环境变量，手动指定 build-tools 目录：</span>
+</span></span><span class=line><span class=cl>python patch_minSdk.py <span class=se>\
+</span></span></span><span class=line><span class=cl>    --input DFRoot_4.7-rubens.apk <span class=se>\
+</span></span></span><span class=line><span class=cl>    --output DFRoot_4.7-rubens_api31.apk <span class=se>\
+</span></span></span><span class=line><span class=cl>    --build-tools <span class=s2>&#34;/path/to/Android/Sdk/build-tools/35.0.1&#34;</span>
+</span></span></code></pre></td></tr></table></div></div><p>脚本仅修改 <code>AndroidManifest.xml</code> 中的 <code>minSdkVersion</code> 字段，<code>libdfroot.so</code>、<code>libbootstrap.so</code>、<code>classes.dex</code>、<code>resources.arsc</code> 均保持原样；签名密钥在临时目录现场生成并在结束后自动销毁。完成后脚本会自动执行 <code>apksigner verify</code>、<code>zipalign -c</code> 与 <code>aapt dump badging</code> 校验，看到 <code>sdkVersion:'31'</code> 即表示改包成功。</p><hr><h2 id=五一次性准备>五、一次性准备</h2><p>以下命令在电脑上执行（支持 Windows PowerShell / CMD、macOS、Linux）：</p><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt> 1
+</span><span class=lnt> 2
+</span><span class=lnt> 3
+</span><span class=lnt> 4
+</span><span class=lnt> 5
+</span><span class=lnt> 6
+</span><span class=lnt> 7
+</span><span class=lnt> 8
+</span><span class=lnt> 9
+</span><span class=lnt>10
+</span><span class=lnt>11
+</span><span class=lnt>12
+</span><span class=lnt>13
+</span><span class=lnt>14
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl><span class=c1># 1) 确认设备连接</span>
+</span></span><span class=line><span class=cl>adb devices
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c1># 2) 安装 KernelSU v3.3.1（若已安装可跳过）</span>
+</span></span><span class=line><span class=cl>adb install -r KernelSU_v3.3.1.apk
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c1># 3) 安装本地改包后的 DFRoot（若 MIUI 弹窗确认，请在手机上点允许）</span>
+</span></span><span class=line><span class=cl>adb install -r DFRoot_4.7-rubens_api31.apk
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c1># 4) 放开 MIUI「获取应用列表」限制，否则 DFRoot 识别不到 SU 管理器</span>
+</span></span><span class=line><span class=cl>adb shell appops <span class=nb>set</span> df.root <span class=m>10022</span> allow
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c1># 5) 确认权限已生效（应能看到 10022: allow）</span>
+</span></span><span class=line><span class=cl>adb shell <span class=s2>&#34;appops get df.root | grep 10022&#34;</span>
+</span></span></code></pre></td></tr></table></div></div><blockquote><p>若此前安装过其他签名版本的 DFRoot，请先执行 <code>adb uninstall df.root</code> 再安装。<code>appops</code> 配置保存在 <code>/data</code> 中，重启不会丢失；但<strong>重装 APK 会变更应用 UID，必须重新执行第 4 步</strong>。</p></blockquote><hr><h2 id=六获取临时-root-与验证>六、获取临时 Root 与验证</h2><ol><li>在手机上打开 <strong>DFRoot</strong>；</li><li>确认顶部 <code>Select a SU Manager</code> 已识别到 <strong>KernelSU</strong>，且 <code>LAUNCH ROOT</code> 按钮可点击；</li><li>点击一次 <strong>LAUNCH ROOT</strong>，等待约 10～70 秒。进度条停在 0% 属于日志显示映射问题，<strong>不要重复点击</strong>；</li><li>正常情况下，界面日志会依次输出类似信息：</li></ol><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt> 1
+</span><span class=lnt> 2
+</span><span class=lnt> 3
+</span><span class=lnt> 4
+</span><span class=lnt> 5
+</span><span class=lnt> 6
+</span><span class=lnt> 7
+</span><span class=lnt> 8
+</span><span class=lnt> 9
+</span><span class=lnt>10
+</span><span class=lnt>11
+</span><span class=lnt>12
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-text data-lang=text><span class=line><span class=cl>=== setup ===
+</span></span><span class=line><span class=cl>found ko_target: /vendor/lib64/libbinderdebug.so
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>=== exploit (patching files) ===
+</span></span><span class=line><span class=cl>patch: crash_dump64 &lt;- splicehelper (1488 bytes)
+</span></span><span class=line><span class=cl>patched 1488 bytes to /apex/com.android.runtime/bin/crash_dump64+0x0
+</span></span><span class=line><span class=cl>Using KMI: android12-5.10
+</span></span><span class=line><span class=cl>patch: /vendor/lib64/libbinderdebug.so &lt;- dfroot.ko (14496 bytes)
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>=== init ===
+</span></span><span class=line><span class=cl>Triggering hook...
+</span></span><span class=line><span class=cl>ksud start: SUCCESS
+</span></span></code></pre></td></tr></table></div></div><h3 id=验证结果>验证结果</h3><p>打开 <strong>KernelSU</strong> 管理器，首页应显示：</p><ul><li><code>Working [Jailbreak mode]</code></li><li>工作模式：<code>LKM</code></li><li>版本：<code>v3.3.1 (32680-5)</code></li><li>Kernel version 与本机内核一致</li></ul><blockquote><p><strong>不要用 <code>adb shell su</code> 判断是否成功</strong>：越狱模式下 <code>su</code> 不会挂载到 <code>/system/bin/su</code>，仅在被 KernelSU 授权的应用上下文中可用；<code>/proc/modules</code> 中看不到 <code>dfroot</code> 也是正常现象（模块初始化完成后会自卸载）。</p></blockquote><h3 id=实机提权后系统状态>实机提权后系统状态</h3><div class=table-wrapper><table><thead><tr><th>检查项</th><th>结果</th></tr></thead><tbody><tr><td><code>ro.secureboot.lockstate</code></td><td><code>locked</code></td></tr><tr><td><code>ro.boot.verifiedbootstate</code></td><td><code>green</code></td></tr><tr><td><code>getenforce</code></td><td><code>Enforcing</code></td></tr><tr><td>系统分区 / 数据</td><td>未修改，页缓存改动已还原</td></tr><tr><td>Root 持久性</td><td><strong>仅本次开机有效</strong></td></tr></tbody></table></div><hr><h2 id=七重启之后如何再次获取>七、重启之后如何再次获取</h2><p>重启后临时 Root 会自动失效，这是设计行为；由于 APK、KernelSU 和 <code>appops</code> 权限均保留在 <code>/data</code> 中，理论上<strong>无需再次连接电脑</strong>：</p><ul><li><strong>手动获取（推荐）</strong>：打开 DFRoot → 确认已识别 KernelSU → 点击 <code>LAUNCH ROOT</code>。</li><li><strong>开机自启</strong>：DFRoot 设置中提供 <code>Start at Boot</code> 选项，但<strong>本文未实测该选项的稳定性</strong>，建议先多次手动确认稳定后再谨慎尝试。</li><li><strong>重装 APK 后补权</strong>：如果重新安装了 DFRoot 导致按钮变灰或提示 <code>Select a SU Manager</code>，可重新用电脑执行 <code>appops</code>，或在手机上通过 Shizuku（<code>rish</code>）、aShell、LADB 等本地 shell 工具执行：</li></ul><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>1
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-bash data-lang=bash><span class=line><span class=cl>appops <span class=nb>set</span> df.root <span class=m>10022</span> allow
+</span></span></code></pre></td></tr></table></div></div><hr><h2 id=八注意事项与免责声明>八、注意事项与免责声明</h2><ul><li><strong>不要升级系统或安装 OTA</strong>：新版安全补丁会修复 CVE-2026-43284，导致本方案永久失效。</li><li><strong>安全与隐私</strong>：仅向可信应用授予 KernelSU Root 权限；Root 生效期间谨慎使用支付与银行类应用。</li><li><strong>稳定性边界</strong>：内核漏洞利用本身不保证 100% 成功，存在触发重启、崩溃或数据损坏的风险；请勿将 KernelSU 模块安装与开机自启同时折腾，并确保 <code>/data</code> 留有足够剩余空间。</li><li><strong>免责声明</strong>：本文内容仅用于个人自有设备的技术学习与研究，操作前请务必备份重要数据，由此产生的一切后果由操作者自行承担。</li></ul><hr><h3 id=尾>尾</h3><p>也是刷上了，每次重启后手动点一次RUN就可以获取root。最后看看我折腾完就吃灰的墨水屏吧：</p><p><img src=/posts/2026/12/13/xaga-temp-root.html/inkScr.jpg width=810 height=1440 srcset="/posts/2026/12/13/xaga-temp-root.html/inkScr_hu_b31f3a7f60aa3a33.webp 480w, /posts/2026/12/13/xaga-temp-root.html/inkScr_hu_f954dd27d1192e59.webp 1024w" loading=lazy alt=inkHolo class=gallery-image data-flex-grow=56 data-flex-basis=135px></p><hr><h2 id=附录完整改包脚本-patch_minsdkpy>附录：完整改包脚本 <code>patch_minSdk.py</code></h2><p>可直接 <a class=link href=patch_minSdk.py>点击下载 patch_minSdk.py</a>，或展开下方折叠块查看并复制完整代码：</p><details><summary>展开查看完整脚本 patch_minSdk.py</summary><div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>  1
+</span><span class=lnt>  2
+</span><span class=lnt>  3
+</span><span class=lnt>  4
+</span><span class=lnt>  5
+</span><span class=lnt>  6
+</span><span class=lnt>  7
+</span><span class=lnt>  8
+</span><span class=lnt>  9
+</span><span class=lnt> 10
+</span><span class=lnt> 11
+</span><span class=lnt> 12
+</span><span class=lnt> 13
+</span><span class=lnt> 14
+</span><span class=lnt> 15
+</span><span class=lnt> 16
+</span><span class=lnt> 17
+</span><span class=lnt> 18
+</span><span class=lnt> 19
+</span><span class=lnt> 20
+</span><span class=lnt> 21
+</span><span class=lnt> 22
+</span><span class=lnt> 23
+</span><span class=lnt> 24
+</span><span class=lnt> 25
+</span><span class=lnt> 26
+</span><span class=lnt> 27
+</span><span class=lnt> 28
+</span><span class=lnt> 29
+</span><span class=lnt> 30
+</span><span class=lnt> 31
+</span><span class=lnt> 32
+</span><span class=lnt> 33
+</span><span class=lnt> 34
+</span><span class=lnt> 35
+</span><span class=lnt> 36
+</span><span class=lnt> 37
+</span><span class=lnt> 38
+</span><span class=lnt> 39
+</span><span class=lnt> 40
+</span><span class=lnt> 41
+</span><span class=lnt> 42
+</span><span class=lnt> 43
+</span><span class=lnt> 44
+</span><span class=lnt> 45
+</span><span class=lnt> 46
+</span><span class=lnt> 47
+</span><span class=lnt> 48
+</span><span class=lnt> 49
+</span><span class=lnt> 50
+</span><span class=lnt> 51
+</span><span class=lnt> 52
+</span><span class=lnt> 53
+</span><span class=lnt> 54
+</span><span class=lnt> 55
+</span><span class=lnt> 56
+</span><span class=lnt> 57
+</span><span class=lnt> 58
+</span><span class=lnt> 59
+</span><span class=lnt> 60
+</span><span class=lnt> 61
+</span><span class=lnt> 62
+</span><span class=lnt> 63
+</span><span class=lnt> 64
+</span><span class=lnt> 65
+</span><span class=lnt> 66
+</span><span class=lnt> 67
+</span><span class=lnt> 68
+</span><span class=lnt> 69
+</span><span class=lnt> 70
+</span><span class=lnt> 71
+</span><span class=lnt> 72
+</span><span class=lnt> 73
+</span><span class=lnt> 74
+</span><span class=lnt> 75
+</span><span class=lnt> 76
+</span><span class=lnt> 77
+</span><span class=lnt> 78
+</span><span class=lnt> 79
+</span><span class=lnt> 80
+</span><span class=lnt> 81
+</span><span class=lnt> 82
+</span><span class=lnt> 83
+</span><span class=lnt> 84
+</span><span class=lnt> 85
+</span><span class=lnt> 86
+</span><span class=lnt> 87
+</span><span class=lnt> 88
+</span><span class=lnt> 89
+</span><span class=lnt> 90
+</span><span class=lnt> 91
+</span><span class=lnt> 92
+</span><span class=lnt> 93
+</span><span class=lnt> 94
+</span><span class=lnt> 95
+</span><span class=lnt> 96
+</span><span class=lnt> 97
+</span><span class=lnt> 98
+</span><span class=lnt> 99
+</span><span class=lnt>100
+</span><span class=lnt>101
+</span><span class=lnt>102
+</span><span class=lnt>103
+</span><span class=lnt>104
+</span><span class=lnt>105
+</span><span class=lnt>106
+</span><span class=lnt>107
+</span><span class=lnt>108
+</span><span class=lnt>109
+</span><span class=lnt>110
+</span><span class=lnt>111
+</span><span class=lnt>112
+</span><span class=lnt>113
+</span><span class=lnt>114
+</span><span class=lnt>115
+</span><span class=lnt>116
+</span><span class=lnt>117
+</span><span class=lnt>118
+</span><span class=lnt>119
+</span><span class=lnt>120
+</span><span class=lnt>121
+</span><span class=lnt>122
+</span><span class=lnt>123
+</span><span class=lnt>124
+</span><span class=lnt>125
+</span><span class=lnt>126
+</span><span class=lnt>127
+</span><span class=lnt>128
+</span><span class=lnt>129
+</span><span class=lnt>130
+</span><span class=lnt>131
+</span><span class=lnt>132
+</span><span class=lnt>133
+</span><span class=lnt>134
+</span><span class=lnt>135
+</span><span class=lnt>136
+</span><span class=lnt>137
+</span><span class=lnt>138
+</span><span class=lnt>139
+</span><span class=lnt>140
+</span><span class=lnt>141
+</span><span class=lnt>142
+</span><span class=lnt>143
+</span><span class=lnt>144
+</span><span class=lnt>145
+</span><span class=lnt>146
+</span><span class=lnt>147
+</span><span class=lnt>148
+</span><span class=lnt>149
+</span><span class=lnt>150
+</span><span class=lnt>151
+</span><span class=lnt>152
+</span><span class=lnt>153
+</span><span class=lnt>154
+</span><span class=lnt>155
+</span><span class=lnt>156
+</span><span class=lnt>157
+</span><span class=lnt>158
+</span><span class=lnt>159
+</span><span class=lnt>160
+</span><span class=lnt>161
+</span><span class=lnt>162
+</span><span class=lnt>163
+</span><span class=lnt>164
+</span><span class=lnt>165
+</span><span class=lnt>166
+</span><span class=lnt>167
+</span><span class=lnt>168
+</span><span class=lnt>169
+</span><span class=lnt>170
+</span><span class=lnt>171
+</span><span class=lnt>172
+</span><span class=lnt>173
+</span><span class=lnt>174
+</span><span class=lnt>175
+</span><span class=lnt>176
+</span><span class=lnt>177
+</span><span class=lnt>178
+</span><span class=lnt>179
+</span><span class=lnt>180
+</span><span class=lnt>181
+</span><span class=lnt>182
+</span><span class=lnt>183
+</span><span class=lnt>184
+</span><span class=lnt>185
+</span><span class=lnt>186
+</span><span class=lnt>187
+</span><span class=lnt>188
+</span><span class=lnt>189
+</span><span class=lnt>190
+</span><span class=lnt>191
+</span><span class=lnt>192
+</span><span class=lnt>193
+</span><span class=lnt>194
+</span><span class=lnt>195
+</span><span class=lnt>196
+</span><span class=lnt>197
+</span><span class=lnt>198
+</span><span class=lnt>199
+</span><span class=lnt>200
+</span><span class=lnt>201
+</span><span class=lnt>202
+</span><span class=lnt>203
+</span><span class=lnt>204
+</span><span class=lnt>205
+</span><span class=lnt>206
+</span><span class=lnt>207
+</span><span class=lnt>208
+</span><span class=lnt>209
+</span><span class=lnt>210
+</span><span class=lnt>211
+</span><span class=lnt>212
+</span><span class=lnt>213
+</span><span class=lnt>214
+</span><span class=lnt>215
+</span><span class=lnt>216
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-python data-lang=python><span class=line><span class=cl><span class=ch>#!/usr/bin/env python3</span>
+</span></span><span class=line><span class=cl><span class=s2>&#34;&#34;&#34;将上游含 libbase fallback 的 DFRoot APK 的 minSdkVersion 从 32 改为 31 并重签名。
+</span></span></span><span class=line><span class=cl><span class=s2>
+</span></span></span><span class=line><span class=cl><span class=s2>用法示例：
+</span></span></span><span class=line><span class=cl><span class=s2>  python patch_minSdk.py </span><span class=se>\
+</span></span></span><span class=line><span class=cl><span class=s2>      --input DFRoot_4.7-rubens.apk </span><span class=se>\
+</span></span></span><span class=line><span class=cl><span class=s2>      --output DFRoot_4.7-rubens_api31.apk
+</span></span></span><span class=line><span class=cl><span class=s2>
+</span></span></span><span class=line><span class=cl><span class=s2>  # 若未设置 ANDROID_SDK_ROOT / ANDROID_HOME，可手动指定 build-tools 目录：
+</span></span></span><span class=line><span class=cl><span class=s2>  python patch_minSdk.py </span><span class=se>\
+</span></span></span><span class=line><span class=cl><span class=s2>      --input DFRoot_4.7-rubens.apk </span><span class=se>\
+</span></span></span><span class=line><span class=cl><span class=s2>      --output DFRoot_4.7-rubens_api31.apk </span><span class=se>\
+</span></span></span><span class=line><span class=cl><span class=s2>      --build-tools &#34;/path/to/Android/Sdk/build-tools/35.0.1&#34;
+</span></span></span><span class=line><span class=cl><span class=s2>
+</span></span></span><span class=line><span class=cl><span class=s2>仅修改 AndroidManifest.xml 中的 minSdkVersion（32 -&gt; 31）以适配 Android 12，
+</span></span></span><span class=line><span class=cl><span class=s2>不改动利用链载荷（libdfroot.so、libbootstrap.so、classes.dex、resources.arsc）。
+</span></span></span><span class=line><span class=cl><span class=s2>签名密钥默认在临时目录现场生成，结束后自动清理。
+</span></span></span><span class=line><span class=cl><span class=s2>&#34;&#34;&#34;</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>argparse</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>hashlib</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>os</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>re</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>secrets</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>shutil</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>struct</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>subprocess</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>sys</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>tempfile</span>
+</span></span><span class=line><span class=cl><span class=kn>import</span> <span class=nn>zipfile</span>
+</span></span><span class=line><span class=cl><span class=kn>from</span> <span class=nn>pathlib</span> <span class=kn>import</span> <span class=n>Path</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=c1># AXML 中 Res_value: size=8, res0=0, dataType=INT_DEC(0x10), data=32</span>
+</span></span><span class=line><span class=cl><span class=n>MINSDK_32</span> <span class=o>=</span> <span class=nb>bytes</span><span class=p>([</span><span class=mh>0x08</span><span class=p>,</span> <span class=mh>0x00</span><span class=p>,</span> <span class=mh>0x00</span><span class=p>,</span> <span class=mh>0x10</span><span class=p>,</span> <span class=mi>32</span><span class=p>,</span> <span class=mi>0</span><span class=p>,</span> <span class=mi>0</span><span class=p>,</span> <span class=mi>0</span><span class=p>])</span>
+</span></span><span class=line><span class=cl><span class=n>SIG_SUFFIXES</span> <span class=o>=</span> <span class=p>{</span><span class=s2>&#34;.SF&#34;</span><span class=p>,</span> <span class=s2>&#34;.RSA&#34;</span><span class=p>,</span> <span class=s2>&#34;.DSA&#34;</span><span class=p>,</span> <span class=s2>&#34;.EC&#34;</span><span class=p>,</span> <span class=s2>&#34;.MF&#34;</span><span class=p>}</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>run</span><span class=p>(</span><span class=n>cmd</span><span class=p>,</span> <span class=o>**</span><span class=n>kw</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>secret_flags</span> <span class=o>=</span> <span class=p>{</span><span class=s2>&#34;-storepass&#34;</span><span class=p>,</span> <span class=s2>&#34;-keypass&#34;</span><span class=p>,</span> <span class=s2>&#34;--ks-pass&#34;</span><span class=p>,</span> <span class=s2>&#34;--key-pass&#34;</span><span class=p>}</span>
+</span></span><span class=line><span class=cl>    <span class=n>shown</span><span class=p>,</span> <span class=n>hide_next</span> <span class=o>=</span> <span class=p>[],</span> <span class=kc>False</span>
+</span></span><span class=line><span class=cl>    <span class=k>for</span> <span class=n>c</span> <span class=ow>in</span> <span class=n>cmd</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>v</span> <span class=o>=</span> <span class=nb>str</span><span class=p>(</span><span class=n>c</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=n>hide_next</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=n>shown</span><span class=o>.</span><span class=n>append</span><span class=p>(</span><span class=s2>&#34;***&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>            <span class=n>hide_next</span> <span class=o>=</span> <span class=kc>False</span>
+</span></span><span class=line><span class=cl>        <span class=k>elif</span> <span class=n>v</span><span class=o>.</span><span class=n>startswith</span><span class=p>(</span><span class=s2>&#34;pass:&#34;</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>            <span class=n>shown</span><span class=o>.</span><span class=n>append</span><span class=p>(</span><span class=s2>&#34;pass:***&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>else</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=n>shown</span><span class=o>.</span><span class=n>append</span><span class=p>(</span><span class=n>v</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=n>v</span> <span class=ow>in</span> <span class=n>secret_flags</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=n>hide_next</span> <span class=o>=</span> <span class=kc>True</span>
+</span></span><span class=line><span class=cl>    <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;  $&#34;</span><span class=p>,</span> <span class=s2>&#34; &#34;</span><span class=o>.</span><span class=n>join</span><span class=p>(</span><span class=n>shown</span><span class=p>),</span> <span class=n>flush</span><span class=o>=</span><span class=kc>True</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>subprocess</span><span class=o>.</span><span class=n>run</span><span class=p>(</span><span class=n>cmd</span><span class=p>,</span> <span class=n>check</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=o>**</span><span class=n>kw</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>version_key</span><span class=p>(</span><span class=n>path</span><span class=p>:</span> <span class=n>Path</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=n>nums</span> <span class=o>=</span> <span class=p>[</span><span class=nb>int</span><span class=p>(</span><span class=n>x</span><span class=p>)</span> <span class=k>for</span> <span class=n>x</span> <span class=ow>in</span> <span class=n>re</span><span class=o>.</span><span class=n>findall</span><span class=p>(</span><span class=sa>r</span><span class=s2>&#34;\d+&#34;</span><span class=p>,</span> <span class=n>path</span><span class=o>.</span><span class=n>name</span><span class=p>)]</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=nb>tuple</span><span class=p>(</span><span class=n>nums</span><span class=p>)</span> <span class=k>if</span> <span class=n>nums</span> <span class=k>else</span> <span class=p>(</span><span class=mi>0</span><span class=p>,)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>find_build_tools</span><span class=p>(</span><span class=n>explicit</span><span class=p>:</span> <span class=nb>str</span> <span class=o>|</span> <span class=kc>None</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=n>Path</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=n>explicit</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>bt</span> <span class=o>=</span> <span class=n>Path</span><span class=p>(</span><span class=n>explicit</span><span class=p>)</span><span class=o>.</span><span class=n>expanduser</span><span class=p>()</span><span class=o>.</span><span class=n>resolve</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=n>bt</span><span class=o>.</span><span class=n>is_dir</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>            <span class=k>return</span> <span class=n>bt</span>
+</span></span><span class=line><span class=cl>        <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;指定的 build-tools 目录不存在: </span><span class=si>{</span><span class=n>bt</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>for</span> <span class=n>env</span> <span class=ow>in</span> <span class=p>(</span><span class=s2>&#34;ANDROID_SDK_ROOT&#34;</span><span class=p>,</span> <span class=s2>&#34;ANDROID_HOME&#34;</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=n>val</span> <span class=o>=</span> <span class=n>os</span><span class=o>.</span><span class=n>environ</span><span class=o>.</span><span class=n>get</span><span class=p>(</span><span class=n>env</span><span class=p>,</span> <span class=s2>&#34;&#34;</span><span class=p>)</span><span class=o>.</span><span class=n>strip</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=ow>not</span> <span class=n>val</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=k>continue</span>
+</span></span><span class=line><span class=cl>        <span class=n>bt_root</span> <span class=o>=</span> <span class=n>Path</span><span class=p>(</span><span class=n>val</span><span class=p>)</span><span class=o>.</span><span class=n>expanduser</span><span class=p>()</span> <span class=o>/</span> <span class=s2>&#34;build-tools&#34;</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=n>bt_root</span><span class=o>.</span><span class=n>is_dir</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>            <span class=n>candidates</span> <span class=o>=</span> <span class=p>[</span><span class=n>p</span> <span class=k>for</span> <span class=n>p</span> <span class=ow>in</span> <span class=n>bt_root</span><span class=o>.</span><span class=n>iterdir</span><span class=p>()</span> <span class=k>if</span> <span class=n>p</span><span class=o>.</span><span class=n>is_dir</span><span class=p>()]</span>
+</span></span><span class=line><span class=cl>            <span class=k>if</span> <span class=n>candidates</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>                <span class=k>return</span> <span class=nb>sorted</span><span class=p>(</span><span class=n>candidates</span><span class=p>,</span> <span class=n>key</span><span class=o>=</span><span class=n>version_key</span><span class=p>)[</span><span class=o>-</span><span class=mi>1</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=s2>&#34;未找到 Android SDK build-tools，请设置 ANDROID_SDK_ROOT 或通过 --build-tools 指定目录&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>tool</span><span class=p>(</span><span class=n>bt</span><span class=p>:</span> <span class=n>Path</span><span class=p>,</span> <span class=n>name</span><span class=p>:</span> <span class=nb>str</span><span class=p>,</span> <span class=n>jar</span><span class=p>:</span> <span class=nb>bool</span> <span class=o>=</span> <span class=kc>False</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>    <span class=s2>&#34;&#34;&#34;定位 build-tools 中的工具。&#34;&#34;&#34;</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=n>jar</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>p</span> <span class=o>=</span> <span class=n>bt</span> <span class=o>/</span> <span class=s2>&#34;lib&#34;</span> <span class=o>/</span> <span class=n>name</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=ow>not</span> <span class=n>p</span><span class=o>.</span><span class=n>is_file</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>            <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;在 </span><span class=si>{</span><span class=n>bt</span> <span class=o>/</span> <span class=s1>&#39;lib&#39;</span><span class=si>}</span><span class=s2> 下找不到 </span><span class=si>{</span><span class=n>name</span><span class=si>}</span><span class=s2>，请检查 build-tools 目录是否完整&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>java</span> <span class=o>=</span> <span class=n>shutil</span><span class=o>.</span><span class=n>which</span><span class=p>(</span><span class=s2>&#34;java&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=ow>not</span> <span class=n>java</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=s2>&#34;找不到 java，请安装 JDK 并将其加入 PATH&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>return</span> <span class=p>[</span><span class=n>java</span><span class=p>,</span> <span class=s2>&#34;-jar&#34;</span><span class=p>,</span> <span class=nb>str</span><span class=p>(</span><span class=n>p</span><span class=p>)]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>for</span> <span class=n>suffix</span> <span class=ow>in</span> <span class=p>(</span><span class=s2>&#34;&#34;</span><span class=p>,</span> <span class=s2>&#34;.exe&#34;</span><span class=p>,</span> <span class=s2>&#34;.bat&#34;</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>        <span class=n>p</span> <span class=o>=</span> <span class=n>bt</span> <span class=o>/</span> <span class=p>(</span><span class=n>name</span> <span class=o>+</span> <span class=n>suffix</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=n>p</span><span class=o>.</span><span class=n>is_file</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>            <span class=k>return</span> <span class=p>[</span><span class=nb>str</span><span class=p>(</span><span class=n>p</span><span class=p>)]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>found</span> <span class=o>=</span> <span class=n>shutil</span><span class=o>.</span><span class=n>which</span><span class=p>(</span><span class=n>name</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=ow>not</span> <span class=n>found</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;找不到 </span><span class=si>{</span><span class=n>name</span><span class=si>}</span><span class=s2>，请用 --build-tools 指定 Android SDK build-tools 目录&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=p>[</span><span class=n>found</span><span class=p>]</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>sha256</span><span class=p>(</span><span class=n>p</span><span class=p>:</span> <span class=n>Path</span><span class=p>)</span> <span class=o>-&gt;</span> <span class=nb>str</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>h</span> <span class=o>=</span> <span class=n>hashlib</span><span class=o>.</span><span class=n>sha256</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=k>with</span> <span class=nb>open</span><span class=p>(</span><span class=n>p</span><span class=p>,</span> <span class=s2>&#34;rb&#34;</span><span class=p>)</span> <span class=k>as</span> <span class=n>f</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=k>for</span> <span class=n>chunk</span> <span class=ow>in</span> <span class=nb>iter</span><span class=p>(</span><span class=k>lambda</span><span class=p>:</span> <span class=n>f</span><span class=o>.</span><span class=n>read</span><span class=p>(</span><span class=mi>1</span> <span class=o>&lt;&lt;</span> <span class=mi>20</span><span class=p>),</span> <span class=sa>b</span><span class=s2>&#34;&#34;</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>            <span class=n>h</span><span class=o>.</span><span class=n>update</span><span class=p>(</span><span class=n>chunk</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=k>return</span> <span class=n>h</span><span class=o>.</span><span class=n>hexdigest</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>def</span> <span class=nf>main</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>    <span class=n>ap</span> <span class=o>=</span> <span class=n>argparse</span><span class=o>.</span><span class=n>ArgumentParser</span><span class=p>(</span>
+</span></span><span class=line><span class=cl>        <span class=n>description</span><span class=o>=</span><span class=vm>__doc__</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>        <span class=n>formatter_class</span><span class=o>=</span><span class=n>argparse</span><span class=o>.</span><span class=n>RawDescriptionHelpFormatter</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>    <span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>ap</span><span class=o>.</span><span class=n>add_argument</span><span class=p>(</span><span class=s2>&#34;--input&#34;</span><span class=p>,</span> <span class=n>required</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>help</span><span class=o>=</span><span class=s2>&#34;上游 APK（minSdk=32，含 libbase fallback）&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>ap</span><span class=o>.</span><span class=n>add_argument</span><span class=p>(</span><span class=s2>&#34;--output&#34;</span><span class=p>,</span> <span class=n>required</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>help</span><span class=o>=</span><span class=s2>&#34;输出的改包 APK 路径&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>ap</span><span class=o>.</span><span class=n>add_argument</span><span class=p>(</span><span class=s2>&#34;--build-tools&#34;</span><span class=p>,</span> <span class=n>default</span><span class=o>=</span><span class=kc>None</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>                    <span class=n>help</span><span class=o>=</span><span class=s2>&#34;Android SDK build-tools 目录；默认从 ANDROID_SDK_ROOT / ANDROID_HOME 自动查找&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>ap</span><span class=o>.</span><span class=n>add_argument</span><span class=p>(</span><span class=s2>&#34;--keystore&#34;</span><span class=p>,</span> <span class=n>default</span><span class=o>=</span><span class=kc>None</span><span class=p>,</span> <span class=n>help</span><span class=o>=</span><span class=s2>&#34;已有 keystore 路径（不提供则现场临时生成）&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>ap</span><span class=o>.</span><span class=n>add_argument</span><span class=p>(</span><span class=s2>&#34;--storepass&#34;</span><span class=p>,</span> <span class=n>default</span><span class=o>=</span><span class=kc>None</span><span class=p>,</span> <span class=n>help</span><span class=o>=</span><span class=s2>&#34;keystore 密码&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>ap</span><span class=o>.</span><span class=n>add_argument</span><span class=p>(</span><span class=s2>&#34;--keypass&#34;</span><span class=p>,</span> <span class=n>default</span><span class=o>=</span><span class=kc>None</span><span class=p>,</span> <span class=n>help</span><span class=o>=</span><span class=s2>&#34;key 密码&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>args</span> <span class=o>=</span> <span class=n>ap</span><span class=o>.</span><span class=n>parse_args</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>bt</span> <span class=o>=</span> <span class=n>find_build_tools</span><span class=p>(</span><span class=n>args</span><span class=o>.</span><span class=n>build_tools</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>src</span><span class=p>,</span> <span class=n>out</span> <span class=o>=</span> <span class=n>Path</span><span class=p>(</span><span class=n>args</span><span class=o>.</span><span class=n>input</span><span class=p>)</span><span class=o>.</span><span class=n>resolve</span><span class=p>(),</span> <span class=n>Path</span><span class=p>(</span><span class=n>args</span><span class=o>.</span><span class=n>output</span><span class=p>)</span><span class=o>.</span><span class=n>resolve</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>    <span class=k>if</span> <span class=ow>not</span> <span class=n>src</span><span class=o>.</span><span class=n>is_file</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>        <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;输入文件不存在: </span><span class=si>{</span><span class=n>src</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>out</span><span class=o>.</span><span class=n>parent</span><span class=o>.</span><span class=n>mkdir</span><span class=p>(</span><span class=n>parents</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>exist_ok</span><span class=o>=</span><span class=kc>True</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=n>aapt</span> <span class=o>=</span> <span class=n>tool</span><span class=p>(</span><span class=n>bt</span><span class=p>,</span> <span class=s2>&#34;aapt&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>zipalign</span> <span class=o>=</span> <span class=n>tool</span><span class=p>(</span><span class=n>bt</span><span class=p>,</span> <span class=s2>&#34;zipalign&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>apksigner</span> <span class=o>=</span> <span class=n>tool</span><span class=p>(</span><span class=n>bt</span><span class=p>,</span> <span class=s2>&#34;apksigner.jar&#34;</span><span class=p>,</span> <span class=n>jar</span><span class=o>=</span><span class=kc>True</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=n>keytool</span> <span class=o>=</span> <span class=n>shutil</span><span class=o>.</span><span class=n>which</span><span class=p>(</span><span class=s2>&#34;keytool&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=k>with</span> <span class=n>tempfile</span><span class=o>.</span><span class=n>TemporaryDirectory</span><span class=p>(</span><span class=n>prefix</span><span class=o>=</span><span class=s2>&#34;dfroot_patch_&#34;</span><span class=p>)</span> <span class=k>as</span> <span class=n>td</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>        <span class=n>t</span> <span class=o>=</span> <span class=n>Path</span><span class=p>(</span><span class=n>td</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>work</span> <span class=o>=</span> <span class=n>t</span> <span class=o>/</span> <span class=s2>&#34;unpacked&#34;</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;=== 1/6 解包 ===&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=k>with</span> <span class=n>zipfile</span><span class=o>.</span><span class=n>ZipFile</span><span class=p>(</span><span class=n>src</span><span class=p>)</span> <span class=k>as</span> <span class=n>z</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=n>z</span><span class=o>.</span><span class=n>extractall</span><span class=p>(</span><span class=n>work</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;=== 2/6 修改 minSdkVersion (32 -&gt; 31) ===&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>manifest</span> <span class=o>=</span> <span class=n>work</span> <span class=o>/</span> <span class=s2>&#34;AndroidManifest.xml&#34;</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=ow>not</span> <span class=n>manifest</span><span class=o>.</span><span class=n>is_file</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>            <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=s2>&#34;APK 中缺少 AndroidManifest.xml&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>d</span> <span class=o>=</span> <span class=nb>bytearray</span><span class=p>(</span><span class=n>manifest</span><span class=o>.</span><span class=n>read_bytes</span><span class=p>())</span>
+</span></span><span class=line><span class=cl>        <span class=n>hits</span> <span class=o>=</span> <span class=p>[</span>
+</span></span><span class=line><span class=cl>            <span class=n>i</span> <span class=k>for</span> <span class=n>i</span> <span class=ow>in</span> <span class=nb>range</span><span class=p>(</span><span class=nb>len</span><span class=p>(</span><span class=n>d</span><span class=p>)</span> <span class=o>-</span> <span class=nb>len</span><span class=p>(</span><span class=n>MINSDK_32</span><span class=p>)</span> <span class=o>+</span> <span class=mi>1</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>            <span class=k>if</span> <span class=n>d</span><span class=p>[</span><span class=n>i</span><span class=p>:</span><span class=n>i</span> <span class=o>+</span> <span class=nb>len</span><span class=p>(</span><span class=n>MINSDK_32</span><span class=p>)]</span> <span class=o>==</span> <span class=n>MINSDK_32</span>
+</span></span><span class=line><span class=cl>        <span class=p>]</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=nb>len</span><span class=p>(</span><span class=n>hits</span><span class=p>)</span> <span class=o>!=</span> <span class=mi>1</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;AXML 中 INT_DEC(32) 命中 </span><span class=si>{</span><span class=nb>len</span><span class=p>(</span><span class=n>hits</span><span class=p>)</span><span class=si>}</span><span class=s2> 次（预期 1 次），请确认输入 APK 版本是否正确&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>off</span> <span class=o>=</span> <span class=n>hits</span><span class=p>[</span><span class=mi>0</span><span class=p>]</span> <span class=o>+</span> <span class=mi>4</span>
+</span></span><span class=line><span class=cl>        <span class=n>struct</span><span class=o>.</span><span class=n>pack_into</span><span class=p>(</span><span class=s2>&#34;&lt;I&#34;</span><span class=p>,</span> <span class=n>d</span><span class=p>,</span> <span class=n>off</span><span class=p>,</span> <span class=mi>31</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>manifest</span><span class=o>.</span><span class=n>write_bytes</span><span class=p>(</span><span class=nb>bytes</span><span class=p>(</span><span class=n>d</span><span class=p>))</span>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;  patched at 0x</span><span class=si>{</span><span class=n>off</span><span class=si>:</span><span class=s2>x</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;=== 3/6 清除旧签名并重打包（全部 Stored） ===&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>meta</span> <span class=o>=</span> <span class=n>work</span> <span class=o>/</span> <span class=s2>&#34;META-INF&#34;</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=n>meta</span><span class=o>.</span><span class=n>is_dir</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>            <span class=k>for</span> <span class=n>f</span> <span class=ow>in</span> <span class=n>meta</span><span class=o>.</span><span class=n>iterdir</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>                <span class=k>if</span> <span class=n>f</span><span class=o>.</span><span class=n>is_file</span><span class=p>()</span> <span class=ow>and</span> <span class=n>f</span><span class=o>.</span><span class=n>suffix</span><span class=o>.</span><span class=n>upper</span><span class=p>()</span> <span class=ow>in</span> <span class=n>SIG_SUFFIXES</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>                    <span class=n>f</span><span class=o>.</span><span class=n>unlink</span><span class=p>()</span>
+</span></span><span class=line><span class=cl>        <span class=n>unsigned</span> <span class=o>=</span> <span class=n>t</span> <span class=o>/</span> <span class=s2>&#34;unsigned.apk&#34;</span>
+</span></span><span class=line><span class=cl>        <span class=k>with</span> <span class=n>zipfile</span><span class=o>.</span><span class=n>ZipFile</span><span class=p>(</span><span class=n>unsigned</span><span class=p>,</span> <span class=s2>&#34;w&#34;</span><span class=p>,</span> <span class=n>compression</span><span class=o>=</span><span class=n>zipfile</span><span class=o>.</span><span class=n>ZIP_STORED</span><span class=p>)</span> <span class=k>as</span> <span class=n>z</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>            <span class=k>for</span> <span class=n>f</span> <span class=ow>in</span> <span class=nb>sorted</span><span class=p>(</span><span class=n>work</span><span class=o>.</span><span class=n>rglob</span><span class=p>(</span><span class=s2>&#34;*&#34;</span><span class=p>)):</span>
+</span></span><span class=line><span class=cl>                <span class=k>if</span> <span class=n>f</span><span class=o>.</span><span class=n>is_file</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>                    <span class=n>z</span><span class=o>.</span><span class=n>write</span><span class=p>(</span><span class=n>f</span><span class=p>,</span> <span class=n>f</span><span class=o>.</span><span class=n>relative_to</span><span class=p>(</span><span class=n>work</span><span class=p>)</span><span class=o>.</span><span class=n>as_posix</span><span class=p>())</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;=== 4/6 zipalign 对齐 ===&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>aligned</span> <span class=o>=</span> <span class=n>t</span> <span class=o>/</span> <span class=s2>&#34;aligned.apk&#34;</span>
+</span></span><span class=line><span class=cl>        <span class=n>run</span><span class=p>(</span><span class=n>zipalign</span> <span class=o>+</span> <span class=p>[</span><span class=s2>&#34;-p&#34;</span><span class=p>,</span> <span class=s2>&#34;-f&#34;</span><span class=p>,</span> <span class=s2>&#34;4&#34;</span><span class=p>,</span> <span class=nb>str</span><span class=p>(</span><span class=n>unsigned</span><span class=p>),</span> <span class=nb>str</span><span class=p>(</span><span class=n>aligned</span><span class=p>)])</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;=== 5/6 生成密钥并签名（v1 + v2） ===&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>ks</span> <span class=o>=</span> <span class=n>Path</span><span class=p>(</span><span class=n>args</span><span class=o>.</span><span class=n>keystore</span><span class=p>)</span><span class=o>.</span><span class=n>resolve</span><span class=p>()</span> <span class=k>if</span> <span class=n>args</span><span class=o>.</span><span class=n>keystore</span> <span class=k>else</span> <span class=n>t</span> <span class=o>/</span> <span class=s2>&#34;local.jks&#34;</span>
+</span></span><span class=line><span class=cl>        <span class=n>storepass</span> <span class=o>=</span> <span class=n>args</span><span class=o>.</span><span class=n>storepass</span> <span class=ow>or</span> <span class=n>secrets</span><span class=o>.</span><span class=n>token_hex</span><span class=p>(</span><span class=mi>16</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>keypass</span> <span class=o>=</span> <span class=n>args</span><span class=o>.</span><span class=n>keypass</span> <span class=ow>or</span> <span class=n>storepass</span>
+</span></span><span class=line><span class=cl>        <span class=k>if</span> <span class=ow>not</span> <span class=n>ks</span><span class=o>.</span><span class=n>exists</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>            <span class=k>if</span> <span class=ow>not</span> <span class=n>keytool</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>                <span class=n>sys</span><span class=o>.</span><span class=n>exit</span><span class=p>(</span><span class=s2>&#34;找不到 keytool，请安装 JDK 并将其加入 PATH&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>            <span class=n>run</span><span class=p>([</span>
+</span></span><span class=line><span class=cl>                <span class=n>keytool</span><span class=p>,</span> <span class=s2>&#34;-genkeypair&#34;</span><span class=p>,</span> <span class=s2>&#34;-keystore&#34;</span><span class=p>,</span> <span class=nb>str</span><span class=p>(</span><span class=n>ks</span><span class=p>),</span> <span class=s2>&#34;-alias&#34;</span><span class=p>,</span> <span class=s2>&#34;dfroot&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>                <span class=s2>&#34;-keyalg&#34;</span><span class=p>,</span> <span class=s2>&#34;RSA&#34;</span><span class=p>,</span> <span class=s2>&#34;-keysize&#34;</span><span class=p>,</span> <span class=s2>&#34;2048&#34;</span><span class=p>,</span> <span class=s2>&#34;-validity&#34;</span><span class=p>,</span> <span class=s2>&#34;10000&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>                <span class=s2>&#34;-storepass&#34;</span><span class=p>,</span> <span class=n>storepass</span><span class=p>,</span> <span class=s2>&#34;-keypass&#34;</span><span class=p>,</span> <span class=n>keypass</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>                <span class=s2>&#34;-dname&#34;</span><span class=p>,</span> <span class=s2>&#34;CN=DFRoot Local Build, OU=Local, O=Local, L=NA, S=NA, C=CN&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>            <span class=p>],</span> <span class=n>stdout</span><span class=o>=</span><span class=n>subprocess</span><span class=o>.</span><span class=n>DEVNULL</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>run</span><span class=p>(</span><span class=n>apksigner</span> <span class=o>+</span> <span class=p>[</span>
+</span></span><span class=line><span class=cl>            <span class=s2>&#34;sign&#34;</span><span class=p>,</span> <span class=s2>&#34;--ks&#34;</span><span class=p>,</span> <span class=nb>str</span><span class=p>(</span><span class=n>ks</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>            <span class=s2>&#34;--ks-pass&#34;</span><span class=p>,</span> <span class=sa>f</span><span class=s2>&#34;pass:</span><span class=si>{</span><span class=n>storepass</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>            <span class=s2>&#34;--key-pass&#34;</span><span class=p>,</span> <span class=sa>f</span><span class=s2>&#34;pass:</span><span class=si>{</span><span class=n>keypass</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>            <span class=s2>&#34;--min-sdk-version&#34;</span><span class=p>,</span> <span class=s2>&#34;24&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>            <span class=s2>&#34;--v1-signing-enabled&#34;</span><span class=p>,</span> <span class=s2>&#34;true&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>            <span class=s2>&#34;--v2-signing-enabled&#34;</span><span class=p>,</span> <span class=s2>&#34;true&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>            <span class=s2>&#34;--v3-signing-enabled&#34;</span><span class=p>,</span> <span class=s2>&#34;false&#34;</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>            <span class=s2>&#34;--out&#34;</span><span class=p>,</span> <span class=nb>str</span><span class=p>(</span><span class=n>out</span><span class=p>),</span> <span class=nb>str</span><span class=p>(</span><span class=n>aligned</span><span class=p>),</span>
+</span></span><span class=line><span class=cl>        <span class=p>])</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>        <span class=nb>print</span><span class=p>(</span><span class=s2>&#34;=== 6/6 校验产物 ===&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>run</span><span class=p>(</span><span class=n>apksigner</span> <span class=o>+</span> <span class=p>[</span><span class=s2>&#34;verify&#34;</span><span class=p>,</span> <span class=s2>&#34;--verbose&#34;</span><span class=p>,</span> <span class=s2>&#34;--min-sdk-version&#34;</span><span class=p>,</span> <span class=s2>&#34;31&#34;</span><span class=p>,</span> <span class=nb>str</span><span class=p>(</span><span class=n>out</span><span class=p>)],</span>
+</span></span><span class=line><span class=cl>            <span class=n>stdout</span><span class=o>=</span><span class=n>subprocess</span><span class=o>.</span><span class=n>DEVNULL</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>        <span class=n>run</span><span class=p>(</span><span class=n>zipalign</span> <span class=o>+</span> <span class=p>[</span><span class=s2>&#34;-c&#34;</span><span class=p>,</span> <span class=s2>&#34;-p&#34;</span><span class=p>,</span> <span class=s2>&#34;4&#34;</span><span class=p>,</span> <span class=nb>str</span><span class=p>(</span><span class=n>out</span><span class=p>)])</span>
+</span></span><span class=line><span class=cl>        <span class=n>badging</span> <span class=o>=</span> <span class=n>subprocess</span><span class=o>.</span><span class=n>run</span><span class=p>(</span>
+</span></span><span class=line><span class=cl>            <span class=n>aapt</span> <span class=o>+</span> <span class=p>[</span><span class=s2>&#34;dump&#34;</span><span class=p>,</span> <span class=s2>&#34;badging&#34;</span><span class=p>,</span> <span class=nb>str</span><span class=p>(</span><span class=n>out</span><span class=p>)],</span>
+</span></span><span class=line><span class=cl>            <span class=n>capture_output</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>text</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span> <span class=n>encoding</span><span class=o>=</span><span class=s2>&#34;utf-8&#34;</span><span class=p>,</span> <span class=n>errors</span><span class=o>=</span><span class=s2>&#34;replace&#34;</span><span class=p>,</span> <span class=n>check</span><span class=o>=</span><span class=kc>True</span><span class=p>,</span>
+</span></span><span class=line><span class=cl>        <span class=p>)</span><span class=o>.</span><span class=n>stdout</span>
+</span></span><span class=line><span class=cl>        <span class=k>for</span> <span class=n>line</span> <span class=ow>in</span> <span class=n>badging</span><span class=o>.</span><span class=n>splitlines</span><span class=p>():</span>
+</span></span><span class=line><span class=cl>            <span class=k>if</span> <span class=n>line</span><span class=o>.</span><span class=n>startswith</span><span class=p>(</span><span class=s2>&#34;sdkVersion:&#34;</span><span class=p>)</span> <span class=ow>or</span> <span class=n>line</span><span class=o>.</span><span class=n>startswith</span><span class=p>(</span><span class=s2>&#34;targetSdkVersion:&#34;</span><span class=p>):</span>
+</span></span><span class=line><span class=cl>                <span class=nb>print</span><span class=p>(</span><span class=s2>&#34; &#34;</span><span class=p>,</span> <span class=n>line</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>    <span class=nb>print</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;</span><span class=se>\n</span><span class=s2>完成: </span><span class=si>{</span><span class=n>out</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>    <span class=nb>print</span><span class=p>(</span><span class=sa>f</span><span class=s2>&#34;SHA256: </span><span class=si>{</span><span class=n>sha256</span><span class=p>(</span><span class=n>out</span><span class=p>)</span><span class=si>}</span><span class=s2>&#34;</span><span class=p>)</span>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl>
+</span></span><span class=line><span class=cl><span class=k>if</span> <span class=vm>__name__</span> <span class=o>==</span> <span class=s2>&#34;__main__&#34;</span><span class=p>:</span>
+</span></span><span class=line><span class=cl>    <span class=n>main</span><span class=p>()</span>
+</span></span></code></pre></td></tr></table></div></div></details></section><footer class=article-footer><section class=article-tags><a href=/tags/%E6%89%8B%E6%9C%BA/>手机</a>
+<a href=/tags/android/>Android</a>
+<a href=/tags/root/>Root</a>
+<a href=/tags/kernelsu/>KernelSU</a>
+<a href=/tags/miui/>MIUI</a>
+<a href=/tags/xaga/>Xaga</a></section><section class=article-copyright><svg class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="9"/><path d="M14.5 9a3.5 4 0 100 6"/></svg>
+<span>Licensed under CC BY-NC-SA 4.0</span></section></footer></article><script src=https://giscus.app/client.js data-repo=wuko233/wuko233.github.io data-repo-id="MDEwOlJlcG9zaXRvcnk0MDAxMzU0ODE=" data-category=Announcements data-category-id=DIC_kwDOF9mVOc4CnNtv data-mapping=title data-strict=0 data-reactions-enabled=1 data-emit-metadata=0 data-input-position=top data-theme=light_high_contrast data-lang=en data-loading crossorigin=anonymous async></script><script>function setGiscusTheme(e){let t=document.querySelector("iframe.giscus-frame");t&&t.contentWindow.postMessage({giscus:{setConfig:{theme:e}}},"https://giscus.app")}(function(){addEventListener("message",t=>{if(event.origin!=="https://giscus.app")return;e()}),window.addEventListener("onColorSchemeChange",e);function e(){setGiscusTheme(document.documentElement.dataset.scheme==="light"?"light_high_contrast":"noborder_dark")}})()</script><footer class=site-footer><section class=copyright>&copy;
+2020 -
+2026 wuko's blog</section><section class=powerby>本站总访问量<span id=busuanzi_value_site_pv>0</span>次<br><a href="https://icp.gov.moe/?keyword=20220237" target=_blank>萌ICP备20220237号</a><script async src=//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js></script><br>使用 <a href=https://gohugo.io/ target=_blank rel=noopener>Hugo</a> 构建<br>主题 <b><a href=https://github.com/CaiJimmy/hugo-theme-stack target=_blank rel=noopener data-version=3.34.2>Stack</a></b> 由 <a href=https://jimmycai.com target=_blank rel=noopener>Jimmy</a> 设计</section></footer><div class=pswp tabindex=-1 role=dialog aria-hidden=true><div class=pswp__bg></div><div class=pswp__scroll-wrap><div class=pswp__container><div class=pswp__item></div><div class=pswp__item></div><div class=pswp__item></div></div><div class="pswp__ui pswp__ui--hidden"><div class=pswp__top-bar><div class=pswp__counter></div><button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
+<button class="pswp__button pswp__button--share" title=Share></button>
+<button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
+<button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button><div class=pswp__preloader><div class=pswp__preloader__icn><div class=pswp__preloader__cut><div class=pswp__preloader__donut></div></div></div></div></div><div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap"><div class=pswp__share-tooltip></div></div><button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
+</button>
+<button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)"></button><div class=pswp__caption><div class=pswp__caption__center></div></div></div></div></div><script src=https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo=" crossorigin=anonymous defer></script><script src=https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU=" crossorigin=anonymous defer></script><link rel=stylesheet href=https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css crossorigin=anonymous><link rel=stylesheet href=https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css crossorigin=anonymous></main></div><script src=/lib/vibrant.min.js crossorigin=anonymous defer></script><script type=text/javascript src=/ts/main.c922af694cc257bf1ecc41c0dd7b0430f9114ec280ccf67cd2c6ad55f5316c4e.js defer></script><script>(function(){const e=document.createElement("link");e.href="https://fonts.googleapis.cn/css2?family=Lato:wght@300;400;700&display=swap",e.type="text/css",e.rel="stylesheet",document.head.appendChild(e)})()</script></body></html>
